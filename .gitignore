@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+
+# Environment
+.env
+
+# Database
+dev.db
+
+# Build outputs
+.next
+dist
+build
+
+# Logs
+*.log
+
+# TypeScript output
+*.tsbuildinfo
+*.tsc
+
+# MCP-related
+.dev.db

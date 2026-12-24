@@ -1,0 +1,131 @@
+// Prisma schema for Twiggy Genie
+// Uses SQLite for local dev, PostgreSQL for production via env var
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Users - authentication and profile
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  name          String?
+  address       String?
+  lat           Float?
+  lng           Float?
+  city          String?
+  diet          String   // "veg" | "jain" | "eggetarian" | "nonveg"
+  allergens     String   // JSON stringified array of allergen strings
+  defaultBudget Int      @default(2000)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // User-scoped relationships
+  cart          Cart?
+  orders        Order[]
+  confirmations Confirmation[]
+}
+
+// Restaurants - from dataset
+model Restaurant {
+  id          String   @id
+  name        String
+  city        String
+  cuisine     String
+  description String
+  lat         Float
+  lng         Float
+  rating      Float
+  openHours   String
+  isOpen      Boolean
+  priceBand   Int
+  dishes      Dish[]
+}
+
+// Dishes - from dataset
+model Dish {
+  id           String     @id
+  restaurantId String
+  name         String
+  vegType      String     // "veg" | "egg" | "nonveg"
+  jainFriendly Boolean
+  spiceLevel   Int
+  allergens    String     // JSON stringified array of allergens
+  price        Int
+  prepMinutes  Int
+  rating       Float
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+}
+
+// Cart - per user
+model Cart {
+  id        String     @id
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id])
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id                  String   @id @default(cuid())
+  cartId              String
+  dishId              String
+  quantity            Int
+  specialInstructions String?
+
+  cart                Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dish                Dish     @relation(fields: [dishId], references: [id])
+}
+
+// Order lifecycle
+model Order {
+  id             String      @id
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  status         String      // "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED"
+  total          Int
+  confirmationId String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  items          OrderItem[]
+  confirmation   Confirmation? @relation(fields: [confirmationId], references: [confirmationId])
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  orderId  String
+  dishId   String
+  quantity Int
+
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish     Dish   @relation(fields: [dishId], references: [id])
+}
+
+// Confirmation ID - temporary token for budget confirmation
+model Confirmation {
+  id             String    @id @default(cuid())
+  userId         String
+  confirmationId String    @unique
+  cartHash       String    // hash of cart items + quantities at time of preview
+  expiresAt      DateTime
+  usedAt         DateTime?
+
+  user           User      @relation(fields: [userId], references: [id])
+  orders         Order[]
+}
+
+model SeedInfo {
+  id          Int @id
+  intentCount Int @default(0)
+}
