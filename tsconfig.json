@@ -23,6 +23,7 @@
     "src/frontend",
     "src/api",
     "src/mcp-client.ts",
-    "src/seed.ts"
+    "src/seed.ts",
+    "**/*.test.ts"
   ]
 }
