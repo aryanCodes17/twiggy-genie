@@ -4,6 +4,9 @@
     "target": "ES2022",
     "module": "Node16",
     "moduleResolution": "node16",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "noEmit": false,
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -11,7 +14,6 @@
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "isolatedModules": false,
-    "noEmit": true,
     "jsx": "react-jsx"
   },
   "include": [
