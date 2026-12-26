@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { checkAllergens, checkDiet, checkBudget, generateConfirmationId, verifyConfirmation, sanitizeDescription } from './guardrails';
+import { checkAllergens, checkDiet, checkBudget, generateConfirmationId, verifyConfirmation, sanitizeDescription } from './guardrails.js';
 
 const prisma = new PrismaClient();
 
