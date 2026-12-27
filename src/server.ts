@@ -294,3 +294,15 @@ main().catch(e => {
   console.error(e);
   process.exit(1);
 });
+
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'Twiggy Genie API & MCP Server',
+    status: 'ok',
+    endpoints: {
+      evalToken: 'POST /api/eval/token',
+      mcp: 'POST /mcp',
+      sse: 'GET /api/orders/sse?token=...'
+    }
+  });
+});
