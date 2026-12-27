@@ -6,11 +6,12 @@ const prisma = new PrismaClient();
 
 describe('checkAllergens', () => {
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "OrderItem"');
-    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "CartItem"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
     await prisma.$executeRawUnsafe('DELETE FROM "User"');
     // Create restaurant first (Dish requires restaurantId)
     await prisma.restaurant.create({
@@ -51,8 +52,8 @@ describe('checkAllergens', () => {
     await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
   });
 
   it('should return ok:false when allergen conflict exists', async () => {
@@ -64,13 +65,13 @@ describe('checkAllergens', () => {
 
 describe('checkDiet', () => {
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "OrderItem"');
-    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "CartItem"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     // Create restaurant first
     await prisma.restaurant.create({
       data: { id: 'test-res-2', name: 'Test Restaurant', city: 'TestCity', cuisine: 'Indian', description: '', lat: 0, lng: 0, rating: 0, openHours: '00:00', isOpen: true, priceBand: 0 },
@@ -124,8 +125,8 @@ describe('checkDiet', () => {
     await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
   });
 
   it('should return ok:true for vegetarian dish on vegetarian diet', async () => {
@@ -183,13 +184,13 @@ describe('checkDiet', () => {
 
 describe('checkBudget', () => {
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "OrderItem"');
-    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "CartItem"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     // Create restaurant first
     await prisma.restaurant.create({
       data: { id: 'budget-res', name: 'Budget Restaurant', city: 'TestCity', cuisine: 'Indian', description: '', lat: 0, lng: 0, rating: 0, openHours: '00:00', isOpen: true, priceBand: 0 },
@@ -215,8 +216,8 @@ describe('checkBudget', () => {
     await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
   });
 
   it('should return ok:true when under budget', async () => {
@@ -249,13 +250,13 @@ describe('checkBudget', () => {
 
 describe('generateConfirmationId', () => {
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "OrderItem"');
-    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "CartItem"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     // Create restaurant first
     await prisma.restaurant.create({
       data: { id: 'confirm-res', name: 'Confirm Restaurant', city: 'TestCity', cuisine: 'Indian', description: '', lat: 0, lng: 0, rating: 0, openHours: '00:00', isOpen: true, priceBand: 0 },
@@ -295,8 +296,8 @@ describe('generateConfirmationId', () => {
     await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
   });
 
   it('should generate a confirmation ID with 32-char hex', async () => {
@@ -317,13 +318,13 @@ describe('generateConfirmationId', () => {
 
 describe('verifyConfirmation', () => {
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "OrderItem"');
-    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "CartItem"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Order"');
+    await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     // Create restaurant first
     await prisma.restaurant.create({
       data: { id: 'verify-res', name: 'Verify Restaurant', city: 'TestCity', cuisine: 'Indian', description: 'A test restaurant', lat: 0, lng: 0, rating: 0, openHours: '00:00', isOpen: true, priceBand: 0 },
@@ -366,8 +367,8 @@ describe('verifyConfirmation', () => {
     await prisma.$executeRawUnsafe('DELETE FROM "Order"');
     await prisma.$executeRawUnsafe('DELETE FROM "Confirmation"');
     await prisma.$executeRawUnsafe('DELETE FROM "Dish"');
-    await prisma.$executeRawUnsafe('DELETE FROM "User"');
     await prisma.$executeRawUnsafe('DELETE FROM "Restaurant"');
+    await prisma.$executeRawUnsafe('DELETE FROM "User"');
   });
 
   it('should return ok:true for valid, unused, non-expired confirmation', async () => {

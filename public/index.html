@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy Genie - Food Ordering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --fg: #e8e8f0;
+      --muted: #6b6b80;
+      --accent: #ff6b35;
+      --accent-hover: #e55a2b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --border: #2a2a3a;
+      --card: #16161f;
+      --card-hover: #1e1e2a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0f;
+        --bg-subtle: #12121a;
+        --fg: #e8e8f0;
+        --muted: #6b6b80;
+        --accent: #ff6b35;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --border: #2a2a3a;
+        --card: #16161f;
+        --card-hover: #1e1e2a;
+      }
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f9fa;
+        --bg-subtle: #ffffff;
+        --fg: #1e293b;
+        --muted: #64748b;
+        --accent: #3b82f6;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --border: #e2e8f0;
+        --card: #ffffff;
+        --card-hover: #f1f5f9;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+
+    .bg-pattern {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(255, 107, 53, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+    }
+
+    .glass-panel {
+      background: rgba(16, 18, 24, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--card-hover);
+      color: var(--fg);
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    .badge-diet {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-diet.veg { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+    .badge-diet.jain { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .badge-diet.nonveg { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+    .badge-allergen {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 107, 53, 0.2);
+      color: var(--accent);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+
+    .cart-total {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sse-log {
+      overflow-y: auto;
+      max-height: 200px;
+      padding: 12px;
+      background: var(--card);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .sse-log div {
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sse-log div:last-child {
+      border-bottom: none;
+    }
+
+    .input-field {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--fg);
+      padding: 8px 12px;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .profile-switcher .badge {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 20px;
+      margin-right: 4px;
+    }
+
+    .profile-switcher .badge-active {
+      background: var(--accent);
+      color: white;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+  </style>
+</head>
+<body class="bg-pattern min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-border bg-bg-subtle/80 backdrop-blur-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-accent flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 16l2-2 4 4L6 21l-4-4 4-4m0 0l2 2L2 6m0 0L2 6m0 0l2 2L2 6"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">Twiggy Genie</h1>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Auth Status -->
+        <div id="auth-status" class="flex items-center gap-2">
+          <span class="status-badge" id="user-badge">Disconnected</span>
+          <button id="profile-switcher-btn" class="px-3 py-1 rounded text-sm hover:bg-bg text-muted transition">
+            Profile
+          </button>
+        </div>
+
+        <!-- Quick Switcher -->
+        <div id="quick-switcher" class="hidden">
+          <div class="glass-panel rounded-lg p-3 max-w-xs mt-2">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-semibold text-sm">Quick Switch</span>
+              <button class="text-muted hover:text-aconit close-switcher">×</button>
+            </div>
+            <div class="space-y-1">
+              <div>
+                <span class="badge veg veg-active" data-diet="veg">Veg</span>
+                <span class="badge jain" data-diet="jain">Jain</span>
+                <span class="badge nonveg" data-diet="nonveg">Non-veg</span>
+              </div>
+              <div class="mt-2">
+                <span>Budget: <span id="budget-display">2000</span> ₹</span>
+                <input type="number" id="budget-input" class="input-field w-full" value="2000" min="1" style="margin-top: 4px;">
+              </div>
+            </div>
+            <button class="btn-primary w-full mt-2" id="apply-profile-btn">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 pb-20">
+
+    <!-- Restaurant Browser -->
+    <section class="mb-6 animate-fade-in-up delay-1">
+      <div class="glass-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-semibold text-lg">Restaurants</h2>
+          <button id="refresh-restaurants" class="btn-secondary text-sm">Refresh</button>
+        </div>
+        <div id="restaurants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Restaurants loaded dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat Panel -->
+    <section class="mb-6 animate-fade-in-up delay-2">
+      <div class="glass-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-lg">Genie Chat</h2>
+          <div class="flex items-center gap-2">
+            <button id="clear-chat" class="btn-secondary text-sm hover:text-muted transition">Clear</button>
+            <span id="connection-status" class="text-xs text-muted">Connecting...</span>
+          </div>
+        </div>
+        <div id="chat-messages" class="h-64 overflow-y-auto mb-3 p-3 bg-bg-subtle rounded border border-border">
+          <div class="text-muted text-sm">Start a conversation...</div>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="chat-input" class="input-flex flex-1 input-field rounded-l-lg" placeholder="Message Genie..." disabled>
+          <button id="send-chat" class="btn-primary rounded-r-lg disabled:opacity-50 disabled:cursor-not-ready" disabled>Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cart Drawer -->
+    <section class="mb-6 animate-fade-in-up delay-3">
+      <button id="open-cart" class="glass-panel rounded-lg p-3 flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10c0 1-.28 1.08-.7 1.35a5.08 5.08 0 0 1-1.338.588l-3.036 1.358a1.5 1.5 0 0 1-1.581 0L7 19l-4 5-4-5a1.5 1.5 0 0 1-1.581 0l-3.036-1.358A5.063 5.063 0 0 1 4 17.95c0-1.46.73-2.71 1.67-3.41l.026-.025e">
+            </path>
+          </svg>
+          <div>
+            <span class="font-medium" id="cart-item-count">0</span> items
+            <span class="cart-total" id="cart-total">0₹</span>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14m0 0h6m-6 0h6"/>
+        </svg>
+      </button>
+
+      <div id="cart-drawer" class="glass-panel hidden rounded-lg p-4 max-w-sm mt-3 absolute right-0 w-64 top-full z-20">
+        <h3 class="font-semibold text-sm mb-3">Cart</h3>
+        <div id="cart-items-list">
+          <!-- Cart items loaded dynamically -->
+          <div class="text-muted text-xs mb-2">Cart empty</div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-border">
+          <div class="flex justify-between text-sm mb-1">
+            <span>Total</span>
+            <span class="cart-total" id="cart-drawer-total">0₹</span>
+          </div>
+          <button id="place-order" class="w-full btn-primary mt-2" disabled>Place Order (₹2,000 gate)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order Status Tracker -->
+    <section class="mb-6 animate-fade-in-up delay-4">
+      <div class="glass-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-lg">Live Order Status</h2>
+          <button id="refresh-orders" class="btn-secondary text-sm">Refresh</button>
+        </div>
+        <div id="orders-status" class="sse-log">
+          <div class="text-muted text-sm">Connect to SSE endpoint to see live updates</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Cart Drawer Overlay -->
+  <div id="cart-overlay" class="fixed inset-0 bg-black/40 hidden z-10"></div>
+
+  <!-- Genie Chat Modal -->
+  <div id="chat-modal" class="fixed inset-0 bg-black/60 hidden z-20 flex items-center justify-center">
+    <div class="glass-panel w-full max-w-2xl mx-4 md:max-w-3xl">
+      <div class="p-4 border-b border-border">
+        <h3 class="font-semibold">Genie Chat</h3>
+        <button id="close-chat-modal" class="text-muted hover:text-accent float-right">×</button>
+      </div>
+      <div id="modal-chat-messages" class="h-64 overflow-y-auto mb-3 p-3 bg-bg-subtle rounded border border-border">
+        <div class="text-muted text-sm">Start a conversation...</div>
+      </div>
+      <div class="p-3 border-t border-border">
+        <input type="text" id="modal-chat-input" class="input-field w-full rounded-l-lg" placeholder="Message Genie..." disabled>
+        <button id="modal-send-chat" class="btn-primary rounded-r-lg disabled:opacity-50 disabled:cursor-not-ready" disabled>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ State ============
+    let userToken = null;
+    let userDiet = 'veg';
+    let userBudget = 2000;
+    let cartItems = [];
+    let sseInterval = null;
+    let chatModalOpen = false;
+
+    // ============ DOM Elements ============
+    const elements = {
+      authStatus: document.getElementById('auth-status'),
+      userBadge: document.getElementById('user-badge'),
+      profileSwitcherBtn: document.getElementById('profile-switcher-btn'),
+      quickSwitcher: document.getElementById('quick-switcher'),
+      closeSwitcher: document.querySelector('.close-switcher'),
+      dietBadges: document.querySelectorAll('.badge'),
+      budgetDisplay: document.getElementById('budget-display'),
+      budgetInput: document.getElementById('budget-input'),
+      applyProfileBtn: document.getElementById('apply-profile-btn'),
+      refreshRestaurants: document.getElementById('refresh-restaurants'),
+      restaurantsGrid: document.getElementById('restaurants-grid'),
+      chatInput: document.getElementById('chat-input'),
+      sendChat: document.getElementById('send-chat'),
+      chatMessages: document.getElementById('chat-messages'),
+      openCart: document.getElementById('open-cart'),
+      cartDrawer: document.getElementById('cart-drawer'),
+      cartOverlay: document.getElementById('cart-overlay'),
+      closeCart: document.querySelector('.close-cart'), // will set below
+      cartItemsList: document.getElementById('cart-items-list'),
+      cartTotal: document.getElementById('cart-total'),
+      cartDrawerTotal: document.getElementById('cart-drawer-total'),
+      placeOrder: document.getElementById('place-order'),
+      refreshOrders: document.getElementById('refresh-orders'),
+      ordersStatus: document.getElementById('orders-status'),
+      chatModal: document.getElementById('chat-modal'),
+      closeChatModal: document.getElementById('close-chat-modal'),
+      modalChatInput: document.getElementById('modal-chat-input'),
+      modalSendChat: document.getElementById('modal-send-chat'),
+      modalChatMessages: document.getElementById('modal-chat-messages')
+    };
+
+    // Initialize close cart button
+    elements.closeCart = elements.cartDrawer.querySelector('.close-cart') ||
+      (() => { const btn = document.createElement('button'); btn.className = 'close-cart text-muted hover:text-accent float-right w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium'; btn.innerHTML = '×'; btn.onclick = closeCartDrawer; return btn; })();
+    elements.cartDrawer.appendChild(elements.closeCart);
+
+    // ============ API Functions ============
+
+    async function fetchRestaurants() {
+      try {
+        const res = await fetch('/api/restaurants', {
+          headers: { 'Authorization': `Bearer ${userToken}` }
+        });
+        if (!res.ok) throw new Error('Failed to fetch restaurants');
+        const restaurants = await res.json();
+        renderRestaurants(restaurants);
+      } catch (e) {
+        console.error('Error fetching restaurants:', e);
+        elements.restaurantsGrid.innerHTML = '<div class="text-center text-muted py-8">Error loading restaurants</div>';
+      }
+    }
+
+    function renderRestaurants(restaurants) {
+      if (!restaurants || restaurants.length === 0) {
+        elements.restaurantsGrid.innerHTML = '<div class="col-span-full text-center text-muted py-8">No restaurants found</div>';
+        return;
+      }
+
+      elements.restaurantsGrid.innerHTML = restaurants.map(r => {
+        const dishesHtml = r.dishes.map(dish => {
+          const dietClass = userDiet === 'jain' ? 'jain' : userDiet === 'nonveg' ? 'nonveg' : 'veg';
+          const dietLabel = userDiet === 'jain' ? 'Jain-incompatible' : userDiet === 'nonveg' ? 'Non-veg' : 'Vegetarian';
+          return `
+            <div class="p-3 rounded-lg border border-border backdrop-blur-sm hover:border-accent transition">
+              <div class="flex items-center justify-between">
+                <span class="font-medium">${dish.name}</span>
+                <span class="text-xs ${dietClass} badge-diet">${dietLabel}</span>
+              </div>
+              <p class="text-xs text-muted mt-1">${dish.description || 'No description'}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-muted text-xs">₹${dish.price}</span>
+                <span class="text-xs" ${!dish.jainFriendly && dietClass !== 'nonveg' ? 'class="text-red-500"' : ''}>${dish.jainFriendly ? 'Jain-friendly' : ''}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="group rounded-lg border-border backdrop-blur-sm hover:border-accent transition">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-medium">${r.name}</h3>
+              <span class="text-xs ${getCuisineClass(r.cuisine)}">${r.cuisine}</span>
+            </div>
+            <p class="text-muted text-sm mb-2">${r.description || 'No description'}</p>
+            <div class="grid grid-cols-2 gap-1 text-xs">
+              ${r.dishes.map(dish => {
+                const dClass = userDiet === 'jain' ? 'jain' : userDiet === 'nonveg' ? 'nonveg' : 'veg';
+                const dLabel = userDiet === 'jain' ? 'Jain-incompatible' : userDiet === 'nonveg' ? 'Non-veg' : 'Veg';
+                return `<div class="p-1 rounded ${dClass}">${dLabel}</div>`;
+              }).join('')}
+            </div>
+            ${dishesHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getCuisineClass(cuisine) {
+      const classes = { 'Indian': 'text-accent', 'Chinese': 'text-green-500', 'Italian': 'text-blue-500', 'Mexican': 'text-orange-500' };
+      return classes[cuisine] || 'text-muted';
+    }
+
+    async function fetchCart() {
+      if (!userToken) return;
+      try {
+        const res = await fetch('/api/cart', {
+          headers: { 'Authorization': `Bearer ${userToken}` }
+        });
+        if (!res.ok) throw new Error('Failed to fetch cart');
+        const data = await res.json();
+        renderCart(data.items || [], data.total || 0);
+      } catch (e) {
+        console.error('Error fetching cart:', e);
+      }
+    }
+
+    function renderCart(items, total) {
+      cartItems = items;
+      const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+      if (items.length === 0) {
+        elements.cartItemsList.innerHTML = '<div class="text-muted text-xs py-4">Cart empty</div>';
+      } else {
+        elements.cartItemsList.innerHTML = items.map(item => {
+          const dish = item.dish || { name: item.dishId, price: 0 };
+          return `
+            <div class="p-2 rounded border-border mb-2 flex items-center justify-between">
+              <span class="font-medium truncate" style="max-width: 120px;">${dish.name || item.dishId}</span>
+              <span class="text-accent text-sm font-medium">₹${item.dish?.price || 0} × ${item.quantity}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      elements.cartItemCount.textContent = count;
+      elements.cartTotal.textContent = `${total}₹`;
+      elements.cartDrawerTotal.textContent = `${total}₹`;
+      placeOrder.disabled = total > userBudget;
+
+      // Update badge
+      elements.placeOrder.classList.toggle('disabled:opacity-50', total > userBudget);
+      elements.placeOrder.classList.toggle('cursor-not-ready', total > userBudget);
+    }
+
+    async function placeOrder() {
+      if (!userToken || cartItems.length === 0) return;
+
+      const total = cartItems.reduce((sum, item) => sum + (item.dish?.price || 0) * item.quantity, 0);
+
+      const res = await fetch('/api/order/place', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${userToken}`
+        },
+        body: JSON.stringify({
+          confirmationId: document.getElementById('confirmation-id')?.value || '',
+          confirmedOverBudget: false
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert('Order failed: ' + (err.error || 'Unknown error'));
+        return;
+      }
+
+      const data = await res.json();
+      alert('Order placed! ID: ' + data.orderId + '\nStatus: ' + data.status);
+      fetchCart();
+    }
+
+    async function startSSE() {
+      if (!userToken) return;
+
+      const res = await fetch(`/api/orders/sse?token=${userToken}`, {
+        headers: { 'Authorization': `Bearer ${userToken}` },
+        headers: { 'Accept': 'text/event-stream' }
+      });
+
+      if (!res.ok) {
+        elements.ordersStatus.innerHTML = '<div class="text-red-500 text-sm">SSE connection failed</div>';
+        return;
+      }
+
+      elements.ordersStatus.innerHTML = '';
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+
+      elements.ordersStatus.innerHTML += '<div class="text-success text-sm">SSE connected - receiving live updates</div>';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        const text = decoder.decode(value);
+        const lines = text.split('\n');
+        let dataLine = '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            dataLine = line.substring(6);
+          }
+        }
+
+        if (dataLine) {
+          try {
+            const data = JSON.parse(dataLine);
+            appendSSEMessage(data);
+          } catch (e) {
+            appendSSEMessage({ raw: dataLine });
+          }
+        }
+      }
+    }
+
+    function appendSSEMessage(data) {
+      const div = document.createElement('div');
+      if (data.type === 'init') {
+        div.innerHTML = `<div class="text-success font-medium">Initialized: ${data.orders ? data.orders.length + ' orders' : 'no orders'}</div>`;
+      } else if (data.type === 'update') {
+        div.innerHTML = `<div class="text-muted">Order ${data.order?.id}: ${data.order?.status}</div>`;
+      } else {
+        div.className = 'text-xs';
+        div.textContent = JSON.stringify(data);
+      }
+      elements.ordersStatus.insertBefore(div, elements.ordersStatus.firstChild);
+      // Keep scroll at bottom
+      elements.ordersStatus.scrollTop = 0;
+    }
+
+    async function sendChatMessage() {
+      const input = elements.chatInput;
+      const text = input.value.trim();
+      if (!text || !userToken) return;
+
+      input.disabled = true;
+      input.value = '';
+
+      addChatMessage('You', text, 'user');
+
+      try {
+        const res = await fetch('/api/genie', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${userToken}`
+          },
+          body: JSON.stringify({ message: text })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          addChatMessage('Genie', err.error || 'Request failed', 'error');
+        } else {
+          const data = await res.json();
+          addChatMessage('Genie', data.response || 'No response', 'assistant');
+        }
+      } catch (e) {
+        addChatMessage('Genie', 'Connection error', 'error');
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    function addChatMessage(sender, text, type) {
+      const div = document.createElement('div');
+      const cls = type === 'user' ? 'flex items-end' : 'flex items-start';
+      div.className = `${cls} mb-3 p-3 rounded-lg ${type === 'user' ? 'bg-bg-subtle' : 'var(--card)'} ${
+        type === 'user' ? 'text-right' : 'text-left'
+      }`;
+
+      const avatar = type === 'user' ? '👤' : '🤖';
+      div.innerHTML = `
+        <div class="max-w-[80%]">
+          <div class="flex items-baseline justify-end gap-2">
+            <span class="text-xs">${avatar}</span>
+            <span class="text-accent font-medium">${sender}</span>
+          </div>
+          <p class="text-sm">${escapeHtml(text)}</p>
+        </div>
+      `;
+      elements.chatMessages.insertBefore(div, elements.chatMessages.firstChild);
+      elements.chatMessages.scrollTop = 0;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ============ Event Listeners ============
+
+    // Auth/profile switcher
+    elements.profileSwitcherBtn.addEventListener('click', () => {
+      elements.quickSwitcher.classList.toggle('hidden');
+    });
+
+    elements.closeSwitcher.addEventListener('click', () => {
+      elements.quickSwitcher.classList.add('hidden');
+    });
+
+    elements.dietBadges.forEach(badge => {
+      badge.addEventListener('click', () => {
+        elements.dietBadges.forEach(b => b.classList.remove('badge-active'));
+        badge.classList.add('badge-active');
+        userDiet = badge.dataset.diet;
+        fetchRestaurants();
+        fetchCart();
+      });
+    });
+
+    elements.applyProfileBtn.addEventListener('click', async () => {
+      const budget = parseInt(elements.budgetInput.value) || 2000;
+      userBudget = budget;
+      elements.budgetDisplay.textContent = budget;
+      elements.quickSwitcher.classList.add('hidden');
+    });
+
+    // Refresh restaurants
+    elements.refreshRestaurants.addEventListener('click', fetchRestaurants);
+
+    // Cart
+    elements.openCart.addEventListener('click', () => {
+      elements.cartDrawer.classList.remove('hidden');
+      elements.cartOverlay.classList.remove('hidden');
+      fetchCart();
+    });
+
+    elements.cartOverlay.addEventListener('click', closeCartDrawer);
+
+    function closeCartDrawer() {
+      elements.cartDrawer.classList.add('hidden');
+      elements.cartOverlay.classList.add('hidden');
+    }
+
+    // Place order
+    elements.placeOrder.addEventListener('click', placeOrder);
+
+    // SSE
+    elements.refreshOrders.addEventListener('click', () => {
+      startSSE();
+    });
+
+    // Chat
+    elements.sendChat.addEventListener('click', sendChatMessage);
+
+    elements.chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendChatMessage();
+      }
+    });
+
+    // Modal chat
+    elements.openCart.addEventListener('click', () => {
+      elements.chatModal.classList.remove('hidden');
+    });
+
+    elements.closeChatModal.addEventListener('click', () => {
+      elements.chatModal.classList.add('hidden');
+    });
+
+    elements.modalSendChat.addEventListener('click', sendChatMessage);
+
+    elements.modalChatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendChatMessage();
+      }
+    });
+
+    // ============ Auth Initialization ============
+
+    async function initAuth() {
+      // Try to get existing token from localStorage or eval endpoint
+      const savedToken = localStorage.getItem('twiggy-genie-token');
+      if (savedToken) {
+        userToken = savedToken;
+        updateAuthUI(savedToken);
+        await fetchRestaurants();
+        await fetchCart();
+        startSSE();
+        return;
+      }
+
+      // Show profile switcher
+      elements.quickSwitcher.classList.remove('hidden');
+      elements.authStatus.innerHTML = '<span class="status-badge">Disconnected</span>';
+    }
+
+    function updateAuthUI(token) {
+      userToken = token;
+      localStorage.setItem('twiggy-genie-token', token);
+      elements.userBadge.textContent = `Logged in as ${token.substring(0, 8)}...`;
+      elements.userBadge.className = 'status-badge';
+      elements.authStatus.innerHTML = `
+        <span class="status-badge" id="user-badge">Logged in as ${token.substring(0, 8)}...</span>
+        <button id="profile-switcher-btn" class="px-3 py-1 rounded text-sm hover:bg-bg text-muted transition">
+          Profile
+        </button>
+      `;
+    }
+
+    // ============ Init ============
+    initAuth();
+  </script>
+</body>
+</html>

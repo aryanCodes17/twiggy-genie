@@ -295,7 +295,11 @@ main().catch(e => {
   process.exit(1);
 });
 
-app.get('/', (_req, res) => {
+// Serve static UI
+app.use(express.static('public'));
+
+// JSON health check
+app.get('/api/health', (_req, res) => {
   res.json({
     service: 'Twiggy Genie API & MCP Server',
     status: 'ok',
