@@ -259,6 +259,55 @@ app.post('/api/orders/:id/cancel', async (req, res) => {
   }
 });
 
+// Genie chat endpoint
+app.post('/api/genie', async (req, res) => {
+  try {
+    const user = await getUserFromToken(req);
+    const { message } = req.body;
+
+    if (!message) {
+      return res.status(400).json({ error: 'Missing message' });
+    }
+
+    const lower = message.toLowerCase();
+    let resultText = '';
+
+    if (lower.includes('search') || lower.includes('find')) {
+      const query = message.replace(/search|find/, '').trim();
+      const where: any = {};
+      if (query) where.name = { contains: query };
+      const restaurants = await prisma.restaurant.findMany({ where, include: { dishes: true } });
+      resultText = `Found ${restaurants.length} restaurants: ${restaurants.map(r => r.name).join(', ')}`;
+    } else if (lower.includes('menu')) {
+      const restaurant = await prisma.restaurant.findFirst({ include: { dishes: true } });
+      if (restaurant) {
+        const dishes = restaurant.dishes.map(d => `${d.name}: ₹${d.price}`).join(', ');
+        resultText = `Menu for ${restaurant.name}: ${dishes}`;
+      } else {
+        resultText = 'No restaurants found';
+      }
+    } else if (lower.includes('cart')) {
+      const cartItems = await prisma.cartItem.findMany({ where: { cartId: user.id }, include: { dish: true } });
+      const total = cartItems.reduce((sum, item) => sum + (item.dish?.price || 0) * item.quantity, 0);
+      if (cartItems.length === 0) {
+        resultText = 'Cart is empty';
+      } else {
+        resultText = `Cart has ${cartItems.length} items total ₹${total}`;
+      }
+    } else if (lower.includes('order') || lower.includes('place')) {
+      const cartItems = await prisma.cartItem.findMany({ where: { cartId: user.id }, include: { dish: true } });
+      const total = cartItems.reduce((sum, item) => sum + (item.dish?.price || 0) * item.quantity, 0);
+      resultText = `Order total: ₹${total}`;
+    } else {
+      resultText = 'I can help you search restaurants, view menus, add to cart, or place orders. What would you like?';
+    }
+
+    res.json({ response: resultText });
+  } catch (e) {
+    res.status(401).json({ error: 'Unauthorized' });
+  }
+});
+
 // SSE endpoint for live order tracking
 // Validates opaque signed session token (not raw userId) against users table
 app.get('/api/orders/sse', async (req, res) => {
