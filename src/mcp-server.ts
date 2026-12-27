@@ -1,5 +1,5 @@
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { Server } from '@modelcontextprotocol/sdk/server.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp';
+import { Server } from '@modelcontextprotocol/sdk/server';
 import { PrismaClient } from '@prisma/client';
 import { sanitizeDescription } from './guardrails.js';
 import { randomUUID } from 'crypto';
