@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { sanitizeDescription } from './guardrails.js';
 import { randomUUID } from 'crypto';
 import { IncomingMessage, ServerResponse } from 'node:http';
-import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types';
+import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import express from 'express';
 
 const prisma = new PrismaClient();
